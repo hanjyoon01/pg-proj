@@ -165,6 +165,29 @@
 - 웹훅 보안 키: 모의 PG 설정값으로 정의
 - 웹훅 순서 뒤바뀜·중복 전송은 장애 주입으로 재현하고, 수신 측에서 상태 역행을 폐기하는 규칙은 `escrow.changed` 설명을 차용합니다.
 
+### 7-2. 구현 1단계에서 정한 모의 PG 자체 결정 (2026-12-04)
+
+토스 규격이 아니다.
+
+**멱등 응답 저장 범위 (사용자 확인).** 토스 문서에는 첫 요청이 에러였을 때 그 응답을 저장해 재생하는지가 없다(2026-12-04에 [인증 및 기타 헤더](https://docs.tosspayments.com/reference/using-api/authorization), [FAQ](https://docs.tosspayments.com/resources/faq) 확인). FAQ는 타임아웃·5xx 뒤에 조회로 상태를 먼저 확인하고, 다시 요청한다면 같은 멱등키를 쓰라고 안내한다.
+
+| 첫 응답 | 같은 키로 재요청 |
+|---|---|
+| 성공(200), 확정된 4xx | 저장한 응답 재생 |
+| 5xx, `PROVIDER_ERROR`(400) | 저장하지 않고 다시 처리 |
+| 401, 409, 422 | 저장하지 않음 (저장된 첫 결과를 바꾸지 않음) |
+
+**그 밖의 결정**
+
+| 항목 | 결정 |
+|---|---|
+| 테스트 전용 인증 | `POST /test/payments/authorize` (`orderId`, `orderName`, `amount`, 선택 `rejectCode`). `IN_PROGRESS` Payment를 반환 |
+| 카드 거절 재현 (사용자 확인) | `rejectCode`가 `REJECT_CARD_PAYMENT` 또는 `REJECT_CARD_COMPANY`이면 승인 때 403으로 거절하고 `ABORTED` 처리 |
+| 없거나 만료된 `paymentKey` 승인 | 404 `NOT_FOUND_PAYMENT_SESSION` |
+| 이미 인증한 `orderId`로 다시 인증 | 400 `DUPLICATED_ORDER_ID` |
+| 부가세 | 전액 과세로 보고 총액의 1/11을 반올림 |
+| 시크릿 키 | 설정값 하나, `test_sk_` 접두사. 멱등 기록에는 키의 SHA-256 해시를 저장 |
+
 ## 8. 남은 확인 사항
 
 - ~~상태 전이 흐름도 원문 대조~~ → 4절에 반영(사용자가 공식 문서 그림 스크린샷으로 확인). 남은 것: 부분 취소 이후 전이와 `READY` 만료 시간은 문서에 없음
