@@ -1,0 +1,3 @@
+rootProject.name = 'pg-proj'
+
+include 'payment-server', 'mock-pg'

@@ -8,8 +8,8 @@
 
 | 항목 | 결정 |
 |---|---|
-| 언어·빌드 | Java 21, Gradle(wrapper), Spring Boot 최신 안정판 (0단계에서 버전 고정) |
-| DB 접근 | **MyBatis**, SQL은 XML 매퍼에 둔다 |
+| 언어·빌드 | Java 21, Gradle 9.9.3(wrapper), Spring Boot 4.1.3 (0단계에서 고정) |
+| DB 접근 | **MyBatis**(`mybatis-spring-boot-starter` 4.1.0), SQL은 XML 매퍼에 둔다. PostgreSQL 17 |
 | 모의 PG | 같은 저장소의 Gradle 멀티 모듈, **별도 프로세스** |
 | 마감 | 고정 마감 없음. 단계 순서대로 진행한다 |
 
