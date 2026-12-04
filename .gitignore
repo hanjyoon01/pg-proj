@@ -1,2 +1,7 @@
 .idea/
 .claude/settings.local.json
+
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+out/

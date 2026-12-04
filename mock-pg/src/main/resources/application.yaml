@@ -1,0 +1,16 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: mock-pg
+  datasource:
+    # 기본값은 compose.yaml의 로컬 개발용 계정이다.
+    url: ${MOCKPG_DB_URL:jdbc:postgresql://localhost:5432/mockpg}
+    username: ${MOCKPG_DB_USERNAME:pg}
+    password: ${MOCKPG_DB_PASSWORD:pg}
+
+mybatis:
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
